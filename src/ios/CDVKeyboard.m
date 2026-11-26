@@ -209,6 +209,16 @@ static IMP WKOriginalImp;
     CGRect keyboardEndFrame =
         [[notification.userInfo valueForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue];
 
+    // NOTE: Detect if the keyboard is attached or floating.
+    // If the keyboard is floating its frame should not match the screen bounds.
+    BOOL keyboardAttached = screen.bounds.origin.x == keyboardEndFrame.origin.x &&
+                            screen.bounds.size.width == keyboardEndFrame.size.width;
+
+    // NOTE: If the keyboard is floating (not attached) we reset the view height.
+    if (!keyboardAttached) {
+        return superviewFrameHeight;
+    }
+
     // NOTE: We set the web view height to the y position of the keyboard,
     // this should prevent an error in the calculation being carried over.
     // (e.g. the view could already be changed because we call this with a delay)
@@ -219,13 +229,22 @@ static IMP WKOriginalImp;
                                  fromCoordinateSpace:screen.coordinateSpace];
     CGFloat relativeKeyboardY = CGRectGetMinY(keyboardFrame);
 
-    // NOTE: We don't allow the frame height to be bigger than the superview.
-    return MIN(relativeKeyboardY, superviewFrameHeight);
+    // NOTE: We don't allow the frame height to be smaller than 0 or bigger than the superview.
+    // If this happened we probably calculated something wrong,
+    // in that case it is probably better to reset the height.
+    if (relativeKeyboardY <= 0 || relativeKeyboardY > superviewFrameHeight) {
+        return superviewFrameHeight;
+    }
+    return relativeKeyboardY;
 }
 
 - (void)resizeView:(NSNotification *)notification {
     CGRect frame = self.webView.frame;
-    frame.size.height = [self calculateFrameHeight:notification];
+    CGFloat frameHeight = [self calculateFrameHeight:notification];
+    if (frame.size.height == frameHeight) {
+        return;
+    }
+    frame.size.height = frameHeight;
 
     double duration =
         [[notification.userInfo valueForKey:UIKeyboardAnimationDurationUserInfoKey] doubleValue];
