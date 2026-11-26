@@ -19,88 +19,48 @@
  *
 */
 
-var argscheck = require('cordova/argscheck'),
-    utils = require('cordova/utils'),
-    exec = require('cordova/exec');
-   
-var Keyboard = function() {
+var cordova = require('cordova');
+var exec = require('cordova/exec');
+
+var isNil = function (value) {
+    return value === undefined || value === null;
 };
 
-Keyboard.shrinkView = function(shrink, success) {
-    if (shrink !== null && shrink !== undefined) {
-        exec(success, null, "Keyboard", "shrinkView", [shrink]);
-    } else {
-        exec(success, null, "Keyboard", "shrinkView", []);
-    }
-};
+var Keyboard = { isVisible: false };
 
-Keyboard.hideFormAccessoryBar = function(hide, success) {
-    if (hide !== null && hide !== undefined){
-        exec(success, null, "Keyboard", "hideFormAccessoryBar", [hide]);
-    } else {
-        exec(success, null, "Keyboard", "hideFormAccessoryBar", []);
-    }
-};
-
-Keyboard.disableScrollingInShrinkView = function(disable, success) {
-    if (disable !== null && disable !== undefined) {
-        exec(success, null, "Keyboard", "disableScrollingInShrinkView", [disable]);
-    } else {
-        exec(success, null, "Keyboard", "disableScrollingInShrinkView", []);
-    }
-};
-
-Keyboard.fireOnShow = function() {
+window.addEventListener('keyboardDidShow', function () {
     Keyboard.isVisible = true;
-    cordova.fireWindowEvent('keyboardDidShow');
+});
 
-    if(Keyboard.onshow) {
-	Keyboard.onshow();
-    }
-};
-
-Keyboard.fireOnHide = function() {
+window.addEventListener('keyboardDidHide', function () {
     Keyboard.isVisible = false;
-    cordova.fireWindowEvent('keyboardDidHide');
+});
 
-    if(Keyboard.onhide) {
-	Keyboard.onhide();
-    }
+Keyboard.keyboardShrinksView = function (shrink, success, failure) {
+    var args = isNil(shrink) ? [] : [shrink];
+    exec(success, failure, 'Keyboard', 'keyboardShrinksView', args);
 };
 
-Keyboard.fireOnHiding = function() {
-    // Automatic scroll to the top of the page
-    // to prevent quirks when using position:fixed elements
-    // inside WebKit browsers (iOS specifically).
-    // See CB-6444 for context.
-    if (Keyboard.automaticScrollToTopOnHiding) {
-        document.body.scrollLeft = 0;
-    }
-
-    cordova.fireWindowEvent('keyboardWillHide');
-
-    if(Keyboard.onhiding) {
-	Keyboard.onhiding();
-    }
+Keyboard.hideFormAccessoryBar = function (hide, success, failure) {
+    var args = isNil(hide) ? [] : [hide];
+    exec(success, failure, 'Keyboard', 'hideFormAccessoryBar', args);
 };
 
-Keyboard.fireOnShowing = function() {
-    cordova.fireWindowEvent('keyboardWillShow');
-
-    if(Keyboard.onshowing) {
-	Keyboard.onshowing();
-    }
+Keyboard.keyboardDisablesScrolling = function (disable, success, failure) {
+    var args = isNil(disable) ? [] : [disable];
+    exec(success, failure, 'Keyboard', 'keyboardDisablesScrolling', args);
 };
 
-Keyboard.show = function() {
-    exec(null, null, "Keyboard", "show", []);
+Keyboard.show = function (success, failure) {
+    exec(success, failure, 'Keyboard', 'show', []);
 };
 
-Keyboard.hide = function() {
-    exec(null, null, "Keyboard", "hide", []);
+Keyboard.hide = function (success, failure) {
+    exec(success, failure, 'Keyboard', 'hide', []);
 };
 
-Keyboard.isVisible = false;
-Keyboard.automaticScrollToTopOnHiding = false;
+Keyboard.setKeyboardStyle = function (style) {
+    exec(null, null, 'Keyboard', 'setKeyboardStyle', [style]);
+};
 
 module.exports = Keyboard;
