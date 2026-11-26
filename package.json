@@ -1,6 +1,6 @@
 {
-  "name": "cordova-plugin-keyboard",
-  "version": "1.3.0",
+  "name": "@zenkit-dev/cordova-plugin-keyboard",
+  "version": "1.3.0-dev.2",
   "description": "Cordova Keyboard Plugin",
   "cordova": {
     "id": "cordova-plugin-keyboard",
@@ -9,22 +9,13 @@
       "android"
     ]
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/cjpearson/cordova-plugin-keyboard.git"
-  },
+  "repository": "https://github.com/zenkit/cordova-plugin-keyboard.git",
   "keywords": [
     "cordova",
     "keyboard",
     "ecosystem:cordova",
     "cordova-ios",
     "cordova-android"
-  ],
-  "engines": [
-    {
-      "name": "cordova",
-      "version": ">=3.2.0"
-    }
   ],
   "author": "Apache Software Foundation",
   "license": "Apache 2.0",
