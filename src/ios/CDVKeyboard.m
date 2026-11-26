@@ -199,22 +199,38 @@ static IMP WKOriginalImp;
 
 #pragma mark KeyboardShrinksView
 
-- (void)resizeView:(NSNotification *)notification {
-    CGRect keyboardEnd =
+- (CGFloat)calculateFrameHeight:(NSNotification *)notification {
+    UIScreen *screen = self.webView.window.screen;
+    CGFloat superviewFrameHeight = self.webView.superview.frame.size.height;
+    if (screen == nil) {
+        return superviewFrameHeight;
+    }
+
+    CGRect keyboardEndFrame =
         [[notification.userInfo valueForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue];
-    CGRect keyboardBegin =
-        [[notification.userInfo valueForKey:UIKeyboardFrameBeginUserInfoKey] CGRectValue];
+
+    // NOTE: We set the web view height to the y position of the keyboard,
+    // this should prevent an error in the calculation being carried over.
+    // (e.g. the view could already be changed because we call this with a delay)
+    // The keyboard frame is in screen coordinates, so we convert it to the web view
+    // to account for the view position on the screen.
+    // (e.g. the statusbar or the "Slide Over" multitask mode on iPads)
+    CGRect keyboardFrame = [self.webView convertRect:keyboardEndFrame
+                                 fromCoordinateSpace:screen.coordinateSpace];
+    CGFloat relativeKeyboardY = CGRectGetMinY(keyboardFrame);
+
+    // NOTE: We don't allow the frame height to be bigger than the superview.
+    return MIN(relativeKeyboardY, superviewFrameHeight);
+}
+
+- (void)resizeView:(NSNotification *)notification {
+    CGRect frame = self.webView.frame;
+    frame.size.height = [self calculateFrameHeight:notification];
 
     double duration =
         [[notification.userInfo valueForKey:UIKeyboardAnimationDurationUserInfoKey] doubleValue];
     UIViewAnimationCurve curve =
         [[notification.userInfo valueForKey:UIKeyboardAnimationCurveUserInfoKey] integerValue];
-
-    CGRect frame = self.webView.frame;
-    CGRect frameEnd = [self.webView convertRect:keyboardEnd toView:nil];
-    CGRect frameBegin = [self.webView convertRect:keyboardBegin toView:nil];
-
-    frame.size.height -= (frameBegin.origin.y - frameEnd.origin.y);
 
     [UIView animateWithDuration:duration
                           delay:0
