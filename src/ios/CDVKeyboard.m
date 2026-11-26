@@ -18,6 +18,7 @@
  */
 
 #import "CDVKeyboard.h"
+#import <UIKit/UIKit.h>
 #import <Cordova/CDVAvailability.h>
 #import <Cordova/NSDictionary+CordovaPreferences.h>
 #import <objc/runtime.h>
@@ -25,7 +26,7 @@
 static NSString *const WKClassString = @"WKContentView";
 static NSString *const UITraitsClassString = @"UITextInputTraits";
 
-@interface CDVKeyboard () <UIScrollViewDelegate>
+@interface CDVKeyboard ()
 
 @property(nonatomic, readwrite, assign) BOOL keyboardIsVisible;
 @property(readwrite, assign, nonatomic) BOOL keyboardShrinksView;
@@ -261,22 +262,14 @@ static IMP WKOriginalImp;
 }
 
 #pragma mark KeyboardDisablesScrolling
-- (void)scrollViewDidScroll:(UIScrollView *)scrollView {
-    [scrollView setContentOffset:CGPointZero];
-}
-
 - (void)setKeyboardDisablesScrolling:(BOOL)keyboardDisablesScrolling {
     if (keyboardDisablesScrolling == _keyboardDisablesScrolling) {
         return;
     }
 
-    if (keyboardDisablesScrolling) {
-        self.webView.scrollView.scrollEnabled = NO;
-        self.webView.scrollView.delegate = self;
-    } else {
-        self.webView.scrollView.scrollEnabled = YES;
-        self.webView.scrollView.delegate = nil;
-    }
+    // Do not assign scrollView.delegate: CDVViewController uses it for
+    // built-in status-bar inset tracking on cordova-ios 8.
+    self.webView.scrollView.scrollEnabled = !keyboardDisablesScrolling;
 
     _keyboardDisablesScrolling = keyboardDisablesScrolling;
 }
