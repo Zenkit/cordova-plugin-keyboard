@@ -19,8 +19,13 @@
 
 #import "CDVKeyboard.h"
 #import <UIKit/UIKit.h>
+#import <WebKit/WebKit.h>
 #import <Cordova/CDVAvailability.h>
+#if __has_include(<Cordova/CDVSettingsDictionary.h>)
+#import <Cordova/CDVSettingsDictionary.h>
+#else
 #import <Cordova/NSDictionary+CordovaPreferences.h>
+#endif
 #import <objc/runtime.h>
 
 static NSString *const WKClassString = @"WKContentView";
@@ -49,7 +54,8 @@ static NSString *const UITraitsClassString = @"UITextInputTraits";
 #pragma mark Initialize
 
 - (void)pluginInitialize {
-    NSDictionary *settings = self.commandDelegate.settings;
+    // CDVSettingsDictionary on cordova-ios 8+, NSDictionary before
+    __auto_type settings = self.commandDelegate.settings;
 
     self.keyboardShrinksView = [settings cordovaBoolSettingForKey:@"KeyboardShrinksView"
                                                      defaultValue:YES];
@@ -262,6 +268,15 @@ static IMP WKOriginalImp;
 }
 
 #pragma mark KeyboardDisablesScrolling
+
+// UIView's scrollView category is deprecated in cordova-ios 8
+- (UIScrollView *)webViewScrollView {
+    if ([self.webView isKindOfClass:[WKWebView class]]) {
+        return ((WKWebView *)self.webView).scrollView;
+    }
+    return nil;
+}
+
 - (void)setKeyboardDisablesScrolling:(BOOL)keyboardDisablesScrolling {
     if (keyboardDisablesScrolling == _keyboardDisablesScrolling) {
         return;
@@ -269,7 +284,7 @@ static IMP WKOriginalImp;
 
     // Do not assign scrollView.delegate: CDVViewController uses it for
     // built-in status-bar inset tracking on cordova-ios 8.
-    self.webView.scrollView.scrollEnabled = !keyboardDisablesScrolling;
+    [self webViewScrollView].scrollEnabled = !keyboardDisablesScrolling;
 
     _keyboardDisablesScrolling = keyboardDisablesScrolling;
 }
